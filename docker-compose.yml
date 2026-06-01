@@ -12,6 +12,8 @@ services:
       - webUIPort=8265
       - internalNode=false
       - inContainer=true
+      - auth=true
+      - seededApiKey=${TDARR_API_KEY}
     networks:
       - traefik
     volumes:
@@ -19,6 +21,7 @@ services:
       - tdarr_configs:/app/configs
       - tdarr_logs:/app/logs
       - media:/media
+      - transcode_cache:/temp
     ports:
       - 8266:8266
     labels:
@@ -39,12 +42,14 @@ services:
       - nodeName=Arc-A310-Node
       - serverURL=http://tdarr:8266
       - inContainer=true
+      - apiKey=${TDARR_API_KEY}
     networks:
       - traefik
     volumes:
       - tdarr_configs:/app/configs
       - tdarr_logs:/app/logs
       - media:/media
+      - transcode_cache:/temp
     devices:
       - /dev/dri/renderD128:/dev/dri/renderD128
       - /dev/dri/card0:/dev/dri/card0
@@ -59,3 +64,8 @@ volumes:
   tdarr_server:
   tdarr_configs:
   tdarr_logs:
+  transcode_cache:
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: "size=30G,uid=${PUID},gid=${PGID}"
