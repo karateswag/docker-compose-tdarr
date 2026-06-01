@@ -1,0 +1,61 @@
+services:
+  tdarr:
+    container_name: tdarr_server
+    image: ghcr.io/haveagitgat/tdarr:${TDARR_VERSION}
+    restart: unless-stopped
+    environment:
+      - TZ=${TIMEZONE}
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - UMASK_SET=000
+      - serverPort=8266
+      - webUIPort=8265
+      - internalNode=false
+      - inContainer=true
+    networks:
+      - traefik
+    volumes:
+      - tdarr_server:/app/server
+      - tdarr_configs:/app/configs
+      - tdarr_logs:/app/logs
+      - media:/media
+    ports:
+      - 8266:8266
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
+      - traefik.enable=true
+      - traefik.http.routers.tdarr.rule=Host(`tdarr.${DOMAIN}`)
+      - traefik.http.services.tdarr.loadbalancer.server.port=8265
+
+  tdarr-node:
+    container_name: tdarr_node
+    image: ghcr.io/haveagitgat/tdarr_node:${TDARR_VERSION}
+    restart: unless-stopped
+    environment:
+      - TZ=${TIMEZONE}
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - UMASK_SET=000
+      - nodeName=Arc-A310-Node
+      - serverURL=http://tdarr:8266
+      - inContainer=true
+    networks:
+      - traefik
+    volumes:
+      - tdarr_configs:/app/configs
+      - tdarr_logs:/app/logs
+      - media:/media
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+      - /dev/dri/card0:/dev/dri/card0
+
+networks:
+  traefik:
+    external: true
+
+volumes:
+  media:
+    external: true
+  tdarr_server:
+  tdarr_configs:
+  tdarr_logs:
