@@ -22,8 +22,8 @@ services:
       - tdarr_logs:/app/logs
       - media:/media
       - transcode_cache:/temp
-    ports:
-      - 8266:8266
+    # ports:
+    #   - 8266:8266 #for external transcoding node
     labels:
       - com.centurylinklabs.watchtower.enable=true
       - traefik.enable=true
