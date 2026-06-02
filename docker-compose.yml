@@ -68,4 +68,4 @@ volumes:
     driver_opts:
       type: tmpfs
       device: tmpfs
-      o: "size=30G,uid=${PUID},gid=${PGID}"
+      o: "size=40G,uid=${PUID},gid=${PGID}"
